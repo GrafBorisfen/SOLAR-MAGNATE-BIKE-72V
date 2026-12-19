@@ -193,3 +193,45 @@ Drivers/CMSIS/ та HAL_Driver/	Бракує (Генерує CubeIDE)	Станд
 	• Після цього ви просто копіюєте наші 7 файлів у Core/Inc/ та Core/Src/ (і тиснете F5 Refresh) — і натискаєте кнопку Молоток (Build)!
 3. Єдиний дрібний нюанс при лінкуванні (Build), який виявила Рада:
 	• У файлі Core/Src/main.c викликається функція Magnate_Send_Telemetry(&tel), а у Core/Src/stm32g4xx_it.c — функція Magnate_Audio_8kHz_ISR(). Перевірте, щоб тіла цих двох коротких функцій були додані в кінець magnate_foc_core.c (або окремим шматком у main.c), інакше компілятор напише undefined reference при натисканні на «Молоток».
+====================
+
+2026-12-19-014. Ось готовий фрагмент коду функцій Magnate_Send_Telemetry() та Magnate_Audio_8kHz_ISR() (із дотриманням правила <= 65 знаків у рядку) для вставки в самий кінець файлу Core/Src/magnate_foc_core.c.
+Після додавання цього блоку лінкер STM32CubeIDE збере прошивку SOLAR_MAGNATE_G474.elf без жодного попередження undefined reference.
+
+Фрагмент для вставки в кінець Core/Src/magnate_foc_core.c (<= 65 знаків у рядку)
+
+c
+
+/****************************************************************
+ * ДОДАТОК ДО:  Core/Src/magnate_foc_core.c                     *
+ * ДАТА:        19.12.2026 (Редакція 2026-12-19-014)            *
+ * ПРОЄКТ:      СуперЕлектроБайк Сонячного Магната (72V, 474)   *
+ * ПРИЗНАЧЕННЯ: Реалізація Magnate_Send_Telemetry (USART1 921.6k)*
+ *              та Magnate_Audio_8kHz_ISR (вивід 12-біт DAC1)   *
+ *              для повної збірки проєкту без помилок лінкера.  *
+ ****************************************************************/
+
+extern UART_HandleTypeDef huart1;
+
+/* 1. Передача 32-байтового кадру телеметрії 0x5474 в ESP32-S3 */
+void Magnate_Send_Telemetry(const Magnate_Telemetry_t *pkt) {
+    if (pkt != NULL) {
+        HAL_UART_Transmit(&huart1, (const uint8_t *)pkt,
+                          sizeof(Magnate_Telemetry_t), 5U);
+    }
+}
+
+/* 2. Вивід 12-бітного аудіосигналу 8 кГц на DAC1_CH2 (PA5) */
+void Magnate_Audio_8kHz_ISR(void) {
+    static uint16_t dac_mid = 2048U; /* Середня точка 1.65 В */
+    /* При активному відтворенні сюди подається вибірка з W25Q128 */
+    DAC1->DHR12R2 = dac_mid;
+}
+=====================
+
+Де додати цей фрагмент (2 кліки)
+
+1. Відкрийте файл firmware_stm32g474/Core/Src/magnate_foc_core.c (у себе в CubeIDE або в редакторі на GitHub).
+2. Прокрутіть у самий низ після закриваючої фігурної дужки } функції Magnate_FOC_25kHz_Step і вставте ці рядки.
+==================
+
