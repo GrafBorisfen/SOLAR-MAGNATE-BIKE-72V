@@ -53,8 +53,103 @@
 | **Pin 61, 62** | **`PB8, PB9`** | `I2C1_SCL / SDA` | **`FM24CL64`** (`FRAM`) + **`MPU6050`** | Збереження одометра/АКБ, `Anti-Wheelie`, сирена |
 | **Pin 46, 49** | **`PA13, PA14`** | `SYS_SWDIO / SWCLK` | Програматор **`ST-Link V2`** | Прошивка та налагодження в `CubeIDE` |
 | **Pin 60** | **`BOOT0`** | Апаратний вхід | Підтяжка **`10 кОм` на `GND`** | Обов'язково для старту прошивки після живлення |
+====
 
+3. КОНТРОЛЬНИЙ ПЕРЕЛІК УСІХ ФАЙЛІВ КОДУ ПРОЄКТУ (v4.5.0-SOLAR-MAGNATE)
+
+Усі файли готові до компіляції (<= 65 знаків у рядку):
+1. Core/Inc/solar_magnate_bike.h (індекс 2026-12-18-055) — константи QS 260 (28PP, Ø648 мм), 32-байтова структура телеметрії 0x5474 і прототипи функцій.
+2. Core/Src/main.c (індекс 2026-12-18-067) — запуск 6 каналів ШІМ TIM1 із мертвим часом, CORDIC, DAC1, таймерів TIM2/TIM6 та головного циклу 20 Гц.
+3. Core/Src/stm32g4xx_it.c (індекс 2026-12-18-067) — обробники переривань: ADC1_2_IRQHandler (25 кГц FOC), SysTick_Handler (1 кГц кулонометр АКБ), TIM6_DAC_IRQHandler (8 кГц аудіо) та EXTI0..2 (Холли).
+4. Core/Src/magnate_foc_core.c (індекс 2026-12-18-051) — прямий і зворотний Парк на апаратному CORDIC, вимірювання обертів по TIM2 (1 мкс) та просушка обмоток Id-струмом після дощу (Static Coil Dry).
+5. Core/Src/magnate_coulomb.c (індекс 2026-12-18-051) — точний підрахунок ампер-годин до, під час і після поїздки з урахуванням рекуперації (Regen Ah) та SOH %.
+6. Core/Src/magnate_voice_odo.c (індекс 2026-12-18-065) — кільцева черга голосових кліпів із W25Q128, озвучування кожних нових 10 км/год із гістерезисом, одометр (82 555 тіків Холла/км) та діагностика E-01..E-08.
+7. Core/Src/tm1638_dash.c (індекс 2026-12-18-051 + 2026-12-18-009) — вивід спідометра, напруги батареї, температури KTY83 та опитування кнопок PIN-іммобілайзера (S1 + S4).
+8. Solar_Magnate_Dash/solar_magnate_dash.ino (індекс 2026-12-18-028 / 031) — точка доступу Wi-Fi SOLAR-MAGNATE-474 (192.168.4.1) і живий веб-інтерфейс на смартфон.
+   
 ---
+Покрокова карта налаштування .ioc (Кроки 1–7): 
+Тактування 170 МГц, активація CORDIC, силовий ШІМ TIM1 (25 кГц, ARR = 3399, Dead Time = 102 / 600 нс, BRK), 
+таймери TIM2 (1 мкс) і TIM6 (8 кГц), аудіо-ЦАП DAC1_CH2 (PA5), канали ADC1/2 Injected + Regular, 
+захисний компаратор COMP1 -> TIM1_BKIN (> 120 А за 20 нс), шини USART1 (921600 бод), SPI1, 
+I2C1 та переривання GPIO_EXTI0..2.
+
+ПОКРОКОВЕ НАЛАШТУВАННЯ .ioc У STM32CubeMX (STM32G474RET6, LQFP64)
+
+1. System Core → RCC та SYS:
+	• HSE: Crystal/Ceramic Resonator (якщо є кварц на мініплатці) або Disable (робота від точного внутрішнього HSI 16 МГц);
+	• Debug: Serial Wire (PA13 = SWDIO, PA14 = SWCLK).
+2. Clock Configuration (Вкладка тактування):
+	• Виставте частоту HCLK = 170 MHz (натисніть Enter — CubeMX сам підбере дільники PLL).
+3. Computing → CORDIC:
+	• Поставте галочку Activated (апаратний співпроцесор перетворень Парка).
+4. Timers → TIM1 (Силовий ШІМ 25 кГц на ключі Votol EM-100):
+	• Clock Source: Internal Clock;
+	• Channel1, Channel2, Channel3: PWM Generation CH1 CH1N, CH2 CH2N, CH3 CH3N (PA8, PA9, PA10 + PB13, PB14, PB15);
+	• Break Input (BRK): Enable (полярність High);
+	• Parameter Settings: Counter Mode = Center Aligned Mode 1, Prescaler = 0, Counter Period (ARR) = 3399 (25.000 кГц), Dead Time = 102 (600 нс), Trigger Output (TRGO2) = Update Event.
+5. Timers → TIM2 (Вимірювач швидкості та Drag-таймер) і TIM6 (Аудіо 8 кГц):
+	• TIM2: Clock Source = Internal Clock, Prescaler = 169 (1 тік = 1 мкс), Counter Period = 4294967295 (32-бітний).
+	• TIM6: Activated, Prescaler = 169, Counter Period = 124 (8.000 кГц), у NVIC Settings увімкнути TIM6 global interrupt.
+6. Analog → ADC1 та ADC2 (Струм шунтів TP2274, газ, АКБ, термістори):
+	• ADC1:
+		• Injected Conversion (1 канал): IN4 (PA3 — струм фази A), External Trigger = Timer 1 Trigger Out 2 event, Sampling Time = 12.5 Cycles.
+		• Regular Conversion (2 канали): IN1 (PA0 — напруга АКБ 72В) і IN15 (PB0 — ручка газу).
+	• ADC2:
+		• Injected Conversion (2 канали): IN12 (PB2 — струм фази B) і IN17 (PA4 — струм фази C), External Trigger = Timer 1 Trigger Out 2 event.
+		• Regular Conversion (2 канали): IN3 (PA6 — темп. ключів NTC) і IN4 (PA7 — темп. мотора KTY83).
+	• У вкладці NVIC Settings увімкнути ADC1 and ADC2 global interrupt.
+7. Analog → COMP1 (Апаратний захист КЗ > 120 А за 20 нс):
+	• Input Plus [+]: PB1 (14-та ніжка TP2274);
+	• Input Minus [-]: 3/4 VREFINT (0.915 В — узгодити дільником з виходом TP2274);
+	• Output: TIM1_BKIN.
+8. Analog → DAC1 (Цифровий аудіомагнітофон):
+	• OUT2: Connected to external pin only (PA5 → вхід підсилювача PAM8403).
+9. Connectivity → USART1, SPI1, I2C1:
+	• USART1: Asynchronous, Baud Rate = 921600 Bits/s, ніжки PC4 (TX) та PC5 (RX) (на ESP32-S3).
+	• SPI1: Full-Duplex Master, PA15 як GPIO_Output (CS), PB3 (SCK), PB4 (MISO), PB5 (MOSI) (на флешку W25Q128 16 МБ).
+	• I2C1: I2C (Fast Mode 400 кГц), ніжки PB8 (SCL) та PB9 (SDA) (на FM24CL64 та MPU6050).
+10. System Core → GPIO (Датчики Холла, кнопки, TM1638):
+	• PC0, PC1, PC2: GPIO_EXTI0..2, Rising/Falling Edge, Pull-Up, увімкнути EXTI0..2 у NVIC;
+	• PA12: GPIO_Input (Гальмо +12 В через дільник 10к/3.3к);
+	• PC3, PC13: GPIO_Input (Pull-Up) — Круїз та Задній хід;
+	• PC10, PC11, PC12: GPIO_Output (Push-Pull, High Speed) — пульт TM1638.
+
+
+===
+КРОК 1. RCC, SYS та Тактування (Clock Configuration)
+• SYS -&gt; Debug: Serial Wire (PA13 SWDIO, PA14 SWCLK) | HSE: Crystal або HSI 16 МГц
+• Clock Configuration -&gt; Виставити HCLK = 170 MHz (натиснути Enter)
+
+КРОК 2. Computing -&gt; CORDIC (Апаратний математичний прискорювач)
+• Поставити галочку Activated (перетворення Парка за 35 нс без навантаження CPU)
+
+КРОК 3. Timers -&gt; TIM1 (Силовий ШІМ 25 кГц на 18 ключів Votol EM-100)
+• CH1/CH1N, CH2/CH2N, CH3/CH3N: PWM Generation (PA8..10 та PB13..15)
+• Counter Mode: Center Aligned Mode 1 | PSC = 0 | ARR = 3399 (25.000 кГц)
+• Dead Time = 102 (безпечні 600 нс) | TRGO2 = Update Event
+• Break Input (BRK): Enable (апаратне гальмо від COMP1 при КЗ &gt; 120 А)
+
+КРОК 4. Timers -&gt; TIM2 (Швидкість / Drag) + TIM6 + DAC1 (Аудіо 8 кГц)
+• TIM2: PSC = 169 (1 тік = 1 мкс), ARR = 4294967295 (вимір RPM та 0-100 км/год)
+• TIM6: PSC = 169, ARR = 124 (8.000 кГц) + NVIC IRQ | DAC1 OUT2 -&gt; PA5 (PAM8403)
+
+КРОК 5. Analog -&gt; ADC1 та ADC2 (Шунти TP2274, АКБ 72В, Газ, Термістори)
+• ADC1 Injected: IN4 (PA3 Фаза A) | Regular: IN1 (PA0 АКБ), IN15 (PB0 Газ)
+• ADC2 Injected: IN12 (PB2 Фаза B), IN17 (PA4 Фаза C) | Regular: IN3 (PA6), IN4 (PA7)
+• Тригер Injected: Timer 1 Trigger Out 2 event | NVIC: ADC1 and ADC2 global IRQ
+• COMP1: INP = PB1, INM = 3/4 VREFINT, Output = TIM1_BKIN (захист за 20 нс)
+
+КРОК 6. Connectivity -&gt; USART1, SPI1 та I2C1 (Зв’язок, Пам’ять, Гіроскоп)
+• USART1: Asynchronous, 921600 Bits/s, PC4 (TX) / PC5 (RX) -&gt; Модуль ESP32-S3
+• SPI1: Full-Duplex Master, PA15 (CS), PB3..5 -&gt; Зовнішня пам’ять W25Q128 (16 МБ)
+• I2C1: Fast Mode 400 кГц, PB8 (SCL) / PB9 (SDA) -&gt; FRAM FM24CL64 + MPU6050
+
+КРОК 7. System Core -&gt; GPIO (Датчики Холла QS 260, Кнопки, Пульт TM1638)
+• PC0, PC1, PC2: GPIO_EXTI0..2 (Rising/Falling, Pull-Up) + увімкнути EXTI0..2 у NVIC
+• PA12: GPIO_Input (Гальмо +12В через 10к/3.3к) | PC3 (Круїз), PC13 (Задній хід)
+• PC10 (STB), PC11 (CLK), PC12 (DIO): GPIO_Output (Push-Pull, High Speed) -&gt; TM1638
+• Pin 60 (BOOT0): апаратно підтягнути резистором 10 кОм на GND!
 
 ## 3. Розпіновка модуля `ESP32-S3` та правила живлення
 
