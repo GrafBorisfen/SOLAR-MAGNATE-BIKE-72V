@@ -18,6 +18,9 @@
 #define RX_PIN_G474   18
 #define TX_PIN_G474   17
 #define SD_CS_PIN     10  /* Піновий CS вбудованого слота SD */
+bool   sd_ready = false;
+String last_lat = "0.000000";
+String last_lon = "0.000000";
 
 typedef struct __attribute__((packed)) {
     uint16_t magic;
