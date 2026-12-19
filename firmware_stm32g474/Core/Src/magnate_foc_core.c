@@ -94,3 +94,43 @@ void Magnate_FOC_25kHz_Step(int16_t ia_raw, int16_t ib_raw) {
     TIM1->CCR3 = (uint16_t)((u_c < 100) ? 100 :
                  (u_c > 3300 ? 3300 : u_c));
 }
+
+/****************************************************************
+ * ДОДАТОК ДО:  Core/Src/magnate_foc_core.c                     *
+ * ДАТА:        19.12.2026 (Редакція 2026-12-19-016)            *
+ * ПРИЗНАЧЕННЯ: Тест №1 (первісне налаштування з CubeMX) та     *
+ *              Тест №2 (експрес-перевірка перед виїздом).      *
+ ****************************************************************/
+
+volatile Magnate_SysState_t g_sys = {0};
+volatile uint16_t g_calib_hall_offset = 0U;
+volatile uint8_t  g_test_result_pct   = 0U;
+
+/* ПРОГРАМА А: Первісне автокалібрування на стенді з CubeMX */
+void Magnate_Run_Bench_MX_Test(void) {
+    g_sys.run_mode = TEST_1_BENCH_MX;
+    /* 1. Біжучий вогонь по всіх 16 LED TM1638 + MASTER ALARM */
+    for (uint8_t i = 0U; i < 8U; i++) {
+        TM1638_Update_DualRow(88U, (uint8_t)(1U << i),
+                              (uint8_t)(1U << i), 1U);
+        HAL_Delay(120U);
+    }
+    /* 2. Плавне відкрите обертання для фіксації кута Холлів */
+    g_sys.coil_dry_on = 1U;
+    HAL_Delay(1500U);
+    g_calib_hall_offset = (uint16_t)(GPIOC->IDR & 0x07U);
+    g_sys.coil_dry_on = 0U;
+    g_sys.run_mode = MODE_NORMAL_RIDE;
+}
+
+/* ПРОГРАМА Б: Експрес-тест перед виїздом за бажанням водія */
+void Magnate_Run_Field_Service_Test(void) {
+    g_sys.run_mode = TEST_2_FIELD_CHECK;
+    uint8_t score = 100U;
+    uint8_t h = (uint8_t)(GPIOC->IDR & 0x07U);
+    if (h == 0U || h == 7U) { g_sys.err_code = 1U; score -= 30U; }
+    if (g_sys.v_bat_mv < 60000U) { g_sys.err_code = 6U; score -= 30U; }
+    if (g_sys.t_motor_c > 90) { g_sys.err_code = 3U; score -= 20U; }
+    g_test_result_pct = score;
+    g_sys.run_mode = MODE_NORMAL_RIDE;
+}
