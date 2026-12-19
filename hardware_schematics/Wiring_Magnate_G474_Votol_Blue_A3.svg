@@ -1,0 +1,169 @@
+<svg xmlns="http://w3.org" viewBox="0 0 1720 1160" width="1720" height="1160" font-family="Arial, sans-serif">
+  <rect width="1720" height="1160" fill="#e0f2fe"/>
+  <rect x="20" y="20" width="1680" height="1120" rx="14" fill="#f0f9ff" stroke="#0284c7" stroke-width="3"/>
+  <text x="860" y="62" fill="#0369a1" font-size="26" font-weight="bold" text-anchor="middle">СУПЕРЕЛЕКТРОБАЙК СОНЯЧНОГО МАГНАТА (SOLAR-MAGNATE-BIKE-72V)</text>
+  <text x="860" y="90" fill="#475569" font-size="16" text-anchor="middle">Монтажно-принципова схема з'єднань із точними номерами виводів усіх модулів (Ред. 2026-12-18-076)</text>
+
+  <!-- ЦЕНТРАЛЬНИЙ БЛОК: ЯДРО STM32G474RET6 -->
+  <rect x="610" y="135" width="520" height="965" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="3"/>
+  <text x="870" y="172" fill="#0369a1" font-size="22" font-weight="bold" text-anchor="middle">ЯДРО STM32G474RET6 (LQFP64)</text>
+  <text x="870" y="198" fill="#0284c7" font-size="14" font-weight="bold" text-anchor="middle">170 МГц | CORDIC | DAC1 | COMP1 -&gt; TIM1_BKIN</text>
+
+  <!-- ЛІВІ ПІНИ ЯДРА -->
+  <g fill="#0f172a" font-size="13" font-weight="bold">
+    <text x="628" y="245">Pin 41 (PA8) - TIM1_CH1 (ШІМ Верх A)</text>
+    <text x="628" y="280">Pin 42 (PA9) - TIM1_CH2 (ШІМ Верх B)</text>
+    <text x="628" y="315">Pin 43 (PA10) - TIM1_CH3 (ШІМ Верх C)</text>
+    <text x="628" y="365">Pin 34 (PB13) - TIM1_CH1N (ШІМ Низ A)</text>
+    <text x="628" y="400">Pin 35 (PB14) - TIM1_CH2N (ШІМ Низ B)</text>
+    <text x="628" y="435">Pin 36 (PB15) - TIM1_CH3N (ШІМ Низ C)</text>
+    <text x="628" y="495" fill="#b45309">Pin 17 (PA3) - ADC1_IN4 (Струм Фази A)</text>
+    <text x="628" y="530" fill="#b45309">Pin 28 (PB2) - ADC2_IN12 (Струм Фази B)</text>
+    <text x="628" y="565" fill="#b45309">Pin 20 (PA4) - ADC2_IN17 (Струм Фази C)</text>
+    <text x="628" y="625" fill="#b91c1c">Pin 27 (PB1) - COMP1 -&gt; BKIN (&gt; 120 А)</text>
+    <text x="628" y="685" fill="#15803d">Pin 14 (PA0) - ADC1_IN1 (Напруга АКБ)</text>
+    <text x="628" y="720" fill="#15803d">Pin 26 (PB0) - ADC1_IN15 (Ручка газу)</text>
+    <text x="628" y="780" fill="#0369a1">Pin 22 (PA6) - ADC2_IN3 (Темп. плати)</text>
+    <text x="628" y="815" fill="#0369a1">Pin 23 (PA7) - ADC2_IN4 (Темп. QS260)</text>
+    <text x="628" y="875" fill="#6d28d9">Pin 8,9,10 (PC0..2) - EXTI Холли A,B,C</text>
+    <text x="628" y="935" fill="#c2410c">Pin 45 (PA12) - Вхід гальма (+12 В діл.)</text>
+    <text x="628" y="970" fill="#c2410c">Pin 11 (PC3) - Кнопка Автокруїзу</text>
+    <text x="628" y="1005" fill="#c2410c">Pin 2 (PC13) - Задній хід (Rev Z/F)</text>
+    <text x="628" y="1045" fill="#475569">Pin 60 (BOOT0) -&gt; [10 кОм] на GND</text>
+    <text x="628" y="1070" fill="#475569">Pin 46 (PA13) SWDIO | Pin 49 (PA14) SWCLK</text>
+  </g>
+
+  <!-- ПРАВІ ПІНИ ЯДРА -->
+  <g fill="#0f172a" font-size="13" font-weight="bold" text-anchor="end">
+    <text x="1115" y="245" fill="#0369a1">USART1_TX (921600) - (PC4) Pin 24</text>
+    <text x="1115" y="290" fill="#0369a1">USART1_RX (921600) - (PC5) Pin 25</text>
+    <text x="1115" y="450" fill="#15803d">DAC1_CH2 (Аудіо 8 кГц) - (PA5) Pin 21</text>
+    <text x="1115" y="625" fill="#b45309">TM1638_STB (Строб) - (PC10) Pin 51</text>
+    <text x="1115" y="660" fill="#b45309">TM1638_CLK (Такт) - (PC11) Pin 52</text>
+    <text x="1115" y="695" fill="#b45309">TM1638_DIO (Дані) - (PC12) Pin 53</text>
+    <text x="1115" y="805" fill="#6d28d9">SPI1_CS (Вибір флеш) - (PA15) Pin 50</text>
+    <text x="1115" y="840" fill="#6d28d9">SPI1_SCK (Такт) - (PB3) Pin 55</text>
+    <text x="1115" y="875" fill="#6d28d9">SPI1_MISO (Читання) - (PB4) Pin 56</text>
+    <text x="1115" y="910" fill="#6d28d9">SPI1_MOSI (Запис) - (PB5) Pin 57</text>
+    <text x="1115" y="965" fill="#c2410c">I2C1_SCL (Такт шини) - (PB8) Pin 61</text>
+    <text x="1115" y="1000" fill="#c2410c">I2C1_SDA (Дані шини) - (PB9) Pin 62</text>
+  </g>
+
+  <!-- ЛІВИЙ БЛОК 1: СИЛОВА ПЛАТА VOTOL EM-100 -->
+  <rect x="45" y="135" width="440" height="515" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="2.5"/>
+  <text x="265" y="170" fill="#b91c1c" font-size="19" font-weight="bold" text-anchor="middle">СИЛОВА ПЛАТА VOTOL EM-100</text>
+  <text x="265" y="193" fill="#475569" font-size="13" text-anchor="middle">Номери майданчиків рідного чипа LQFP48 + ОП TP2274</text>
+  <g fill="#0f172a" font-size="13" font-weight="bold">
+    <text x="65" y="245">Pad 29 (PA8) - Верхній драйвер Фази A (+10k GND)</text>
+    <text x="65" y="280">Pad 30 (PA9) - Верхній драйвер Фази B (+10k GND)</text>
+    <text x="65" y="315">Pad 31 (PA10) - Верхній драйвер Фази C (+10k GND)</text>
+    <text x="65" y="365">Pad 26 (PB13) - Нижній драйвер Фази A (+10k GND)</text>
+    <text x="65" y="400">Pad 27 (PB14) - Нижній драйвер Фази B (+10k GND)</text>
+    <text x="65" y="435">Pad 28 (PB15) - Нижній драйвер Фази C (+10k GND)</text>
+    <text x="65" y="495" fill="#b45309">Pad 13 (PA3) / TP2274 Pin 1 - Шунт Фази A</text>
+    <text x="65" y="530" fill="#b45309">Pad 15 (PA5) / TP2274 Pin 7 - Шунт Фази B</text>
+    <text x="65" y="565" fill="#b45309">Pad 14 (PA4) / TP2274 Pin 8 - Шунт Фази C</text>
+    <text x="65" y="625" fill="#b91c1c">Pad 19 (PB1) / TP2274 Pin 14 - Загальний струм АКБ</text>
+  </g>
+  <g stroke="#334155" stroke-width="2">
+    <line x1="485" y1="240" x2="610" y2="240"/><line x1="485" y1="275" x2="610" y2="275"/><line x1="485" y1="310" x2="610" y2="310"/>
+    <line x1="485" y1="360" x2="610" y2="360"/><line x1="485" y1="395" x2="610" y2="395"/><line x1="485" y1="430" x2="610" y2="430"/>
+  </g>
+  <g stroke="#d97706" stroke-width="2">
+    <line x1="485" y1="490" x2="610" y2="490"/><line x1="485" y1="525" x2="610" y2="525"/><line x1="485" y1="560" x2="610" y2="560"/>
+  </g>
+  <line x1="485" y1="620" x2="610" y2="620" stroke="#dc2626" stroke-width="3"/>
+  <g fill="#0f172a" font-size="11" font-weight="bold" text-anchor="middle">
+    <text x="547" y="234">Pad 29 -&gt; Pin 41</text><text x="547" y="269">Pad 30 -&gt; Pin 42</text><text x="547" y="304">Pad 31 -&gt; Pin 43</text>
+    <text x="547" y="354">Pad 26 -&gt; Pin 34</text><text x="547" y="389">Pad 27 -&gt; Pin 35</text><text x="547" y="424">Pad 28 -&gt; Pin 36</text>
+    <text x="547" y="484" fill="#b45309">Pad 13 -&gt; Pin 17</text><text x="547" y="519" fill="#b45309">Pad 15 -&gt; Pin 28</text><text x="547" y="554" fill="#b45309">Pad 14 -&gt; Pin 20</text>
+    <text x="547" y="614" fill="#b91c1c">Pad 19 -&gt; Pin 27</text>
+  </g>
+
+  <!-- ЛІВИЙ БЛОК 2: ДВИГУН QS 260 ТА ДІЛЬНИКИ -->
+  <rect x="45" y="670" width="440" height="430" rx="12" fill="#ffffff" stroke="#16a34a" stroke-width="2.5"/>
+  <text x="265" y="702" fill="#15803d" font-size="18" font-weight="bold" text-anchor="middle">ДВИГУН QS 260 + ДІЛЬНИКИ ЗАХИСТУ</text>
+  <g fill="#0f172a" font-size="13" font-weight="bold">
+    <text x="65" y="738" fill="#15803d">+72В АКБ -&gt; [100 кОм] + [3.3 кОм на GND]</text>
+    <text x="65" y="773">Роз'єм VSP (Сигнальний дріт ручки газу)</text>
+    <text x="65" y="818" fill="#0369a1">Pad 16 (PA6) Плати Votol (Термістор NTC 10K)</text>
+    <text x="65" y="850" fill="#0369a1">Білий дріт мотора QS 260 (Датчик KTY83/122)</text>
+    <text x="65" y="895" fill="#6d28d9">Роз'єм Холлів мотора: Жовтий / Зелений / Синій</text>
+    <text x="65" y="950" fill="#c2410c">Лінія HB0 (+12В Стоп) -&gt; [10 кОм] + [3.3 кОм GND]</text>
+    <text x="65" y="985">Кнопка Круїзу на кермі (Замикання на GND)</text>
+    <text x="65" y="1018">Тумблер Z/F (Задній хід, замикання на GND)</text>
+    <text x="65" y="1065" fill="#475569">Шлейф ST-Link V2: SWDIO, SWCLK, GND, 3.3V</text>
+  </g>
+  <line x1="485" y1="733" x2="610" y2="685" stroke="#16a34a" stroke-width="2"/>
+  <text x="547" y="700" fill="#15803d" font-size="11" font-weight="bold" text-anchor="middle">Діл.72В -&gt; Pin 14</text>
+  <line x1="485" y1="768" x2="610" y2="720" stroke="#16a34a" stroke-width="2"/>
+  <text x="547" y="738" fill="#15803d" font-size="11" font-weight="bold" text-anchor="middle">VSP -&gt; Pin 26</text>
+  <line x1="485" y1="813" x2="610" y2="780" stroke="#0284c7" stroke-width="2"/>
+  <text x="547" y="790" fill="#0369a1" font-size="11" font-weight="bold" text-anchor="middle">Pad 16 -&gt; Pin 22</text>
+  <line x1="485" y1="845" x2="610" y2="815" stroke="#0284c7" stroke-width="2"/>
+  <text x="547" y="824" fill="#0369a1" font-size="11" font-weight="bold" text-anchor="middle">KTY83 -&gt; Pin 23</text>
+  <line x1="485" y1="890" x2="610" y2="875" stroke="#7c3aed" stroke-width="2.5"/>
+  <text x="547" y="875" fill="#6d28d9" font-size="11" font-weight="bold" text-anchor="middle">H_ABC -&gt; Pin 8,9,10</text>
+  <line x1="485" y1="945" x2="610" y2="935" stroke="#ea580c" stroke-width="2"/>
+  <text x="547" y="932" fill="#c2410c" font-size="11" font-weight="bold" text-anchor="middle">Діл.12В -&gt; Pin 45</text>
+  <line x1="485" y1="980" x2="610" y2="970" stroke="#ea580c" stroke-width="2"/>
+  <text x="547" y="968" fill="#c2410c" font-size="11" font-weight="bold" text-anchor="middle">Круїз -&gt; Pin 11</text>
+  <line x1="485" y1="1013" x2="610" y2="1005" stroke="#ea580c" stroke-width="2"/>
+  <text x="547" y="1002" fill="#c2410c" font-size="11" font-weight="bold" text-anchor="middle">Z/F -&gt; Pin 2</text>
+
+   <!-- ПРАВИЙ БЛОК 1: МОДУЛЬ ESP32-S3 -->
+  <rect x="1250" y="135" width="430" height="230" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="2.5"/>
+  <text x="1465" y="170" fill="#0369a1" font-size="19" font-weight="bold" text-anchor="middle">МОДУЛЬ ESP32-S3-WROOM-1</text>
+  <text x="1465" y="193" fill="#475569" font-size="13" text-anchor="middle">Wi-Fi AP: "SOLAR-MAGNATE-474" (http://192.168.4.1)</text>
+  <g fill="#0f172a" font-size="13" font-weight="bold">
+    <text x="1270" y="245" fill="#0369a1">[GPIO18 / UART_RX] &lt;- [Pin 24: PC4 TX] (921600 бод)</text>
+    <text x="1270" y="290" fill="#0369a1">[GPIO17 / UART_TX] -&gt; [Pin 25: PC5 RX] (Кадр 0x5474)</text>
+    <text x="1270" y="335" fill="#b91c1c">[3V3 / GND] &lt;- Окремий DC-DC 5V -&gt; 3.3V (1 А)!</text>
+  </g>
+  <line x1="1130" y1="240" x2="1250" y2="240" stroke="#0284c7" stroke-width="2.5"/>
+  <text x="1190" y="233" fill="#0369a1" font-size="11" font-weight="bold" text-anchor="middle">Pin 24 -&gt; IO18</text>
+  <line x1="1130" y1="285" x2="1250" y2="285" stroke="#0284c7" stroke-width="2.5"/>
+  <text x="1190" y="278" fill="#0369a1" font-size="11" font-weight="bold" text-anchor="middle">Pin 25 &lt;- IO17</text>
+
+  <!-- ПРАВИЙ БЛОК 2: АУДІОМАГНІТОФОН -->
+  <rect x="1250" y="390" width="430" height="145" rx="12" fill="#ffffff" stroke="#15803d" stroke-width="2.5"/>
+  <text x="1465" y="423" fill="#15803d" font-size="18" font-weight="bold" text-anchor="middle">АУДІОМАГНІТОФОН (PAM8403 + IP65)</text>
+  <g fill="#0f172a" font-size="13" font-weight="bold">
+    <text x="1270" y="460" fill="#15803d">[IN_L / IN_R] &lt;- [Pin 21: PA5 DAC1_CH2] (8 кГц PCM)</text>
+    <text x="1270" y="490">[SPK+ / SPK-] -&gt; Динамік 4 Ом 3-5 Вт (IP65)</text>
+    <text x="1270" y="515" fill="#475569">Озвучка 10 км/год, одометра та аварій E-01..E-08</text>
+  </g>
+  <line x1="1130" y1="445" x2="1250" y2="445" stroke="#15803d" stroke-width="2.5"/>
+  <text x="1190" y="438" fill="#15803d" font-size="11" font-weight="bold" text-anchor="middle">Pin 21 -&gt; IN_L</text>
+
+  <!-- ПРАВИЙ БЛОК 3: ПУЛЬТ TM1638 -->
+  <rect x="1250" y="560" width="430" height="165" rx="12" fill="#ffffff" stroke="#b45309" stroke-width="2.5"/>
+  <text x="1465" y="593" fill="#b45309" font-size="18" font-weight="bold" text-anchor="middle">ПУЛЬТ НА КЕРМІ TM1638 (LED + KEY)</text>
+  <g fill="#0f172a" font-size="13" font-weight="bold">
+    <text x="1270" y="625" fill="#b45309">[Pin 3: STB] &lt;- [Pin 51: PC10]</text>
+    <text x="1270" y="660" fill="#b45309">[Pin 4: CLK] &lt;- [Pin 52: PC11]</text>
+    <text x="1270" y="695" fill="#b45309">[Pin 5: DIO] &lt;-&gt; [Pin 53: PC12]</text>
+  </g>
+  <line x1="1130" y1="620" x2="1250" y2="620" stroke="#b45309" stroke-width="2"/>
+  <text x="1190" y="613" fill="#b45309" font-size="11" font-weight="bold" text-anchor="middle">Pin 51 -&gt; STB</text>
+  <line x1="1130" y1="655" x2="1250" y2="655" stroke="#b45309" stroke-width="2"/>
+  <text x="1190" y="648" fill="#b45309" font-size="11" font-weight="bold" text-anchor="middle">Pin 52 -&gt; CLK</text>
+  <line x1="1130" y1="690" x2="1250" y2="690" stroke="#b45309" stroke-width="2"/>
+  <text x="1190" y="683" fill="#b45309" font-size="11" font-weight="bold" text-anchor="middle">Pin 53 &lt;-&gt; DIO</text>
+
+  <!-- ПРАВИЙ БЛОК 4: ПАМ'ЯТЬ W25Q128 ТА ШИНА I2C1 -->
+  <rect x="1250" y="750" width="430" height="340" rx="12" fill="#ffffff" stroke="#6d28d9" stroke-width="2.5"/>
+  <text x="1465" y="783" fill="#6d28d9" font-size="18" font-weight="bold" text-anchor="middle">ПАМ'ЯТЬ W25Q128 + FRAM + MPU6050</text>
+  <g fill="#0f172a" font-size="13" font-weight="bold">
+    <text x="1270" y="820" fill="#6d28d9">W25Q128 (16 МБ SPI1): [Pin 1: /CS] &lt;- [Pin 50: PA15]</text>
+    <text x="1270" y="855" fill="#6d28d9">[Pin 6: CLK, Pin 2: DO, Pin 5: DI] &lt;- [Pin 55..57]</text>
+    <text x="1270" y="920" fill="#c2410c">FM24CL64 (FRAM) + MPU6050 (Гіроскоп I2C1):</text>
+    <text x="1270" y="960" fill="#c2410c">[SCL] &lt;-&gt; [Pin 61: PB8] | [SDA] &lt;-&gt; [Pin 62: PB9]</text>
+    <text x="1270" y="1005" fill="#475569">Збереження ODO/АКБ, Anti-Wheelie та сирена</text>
+    <text x="1270" y="1050" fill="#0f172a">Живлення периферії: +3.3V (Pin 8) / GND (Pin 4)</text>
+  </g>
+  <line x1="1130" y1="815" x2="1250" y2="815" stroke="#6d28d9" stroke-width="2.5"/>
+  <text x="1190" y="808" fill="#6d28d9" font-size="11" font-weight="bold" text-anchor="middle">Pin 50..57 SPI1</text>
+  <line x1="1130" y1="955" x2="1250" y2="955" stroke="#c2410c" stroke-width="2.5"/>
+  <text x="1190" y="948" fill="#c2410c" font-size="11" font-weight="bold" text-anchor="middle">Pin 61/62 I2C1</text>
+</svg>
